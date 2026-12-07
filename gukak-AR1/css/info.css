@@ -10,6 +10,10 @@
   position: absolute;
   z-index: 3;
 }
+/* 이름표는 반응 없음(261207 수정요청) — 클릭이 아래로 그대로 통과한다 */
+.book-label {
+  pointer-events: none;
+}
 /* "빛나는 곳을 눌러" — 책이 은은하게 빛난다 */
 .book > img {
   animation: bookGlow 2s ease-in-out infinite;

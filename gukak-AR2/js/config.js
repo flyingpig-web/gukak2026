@@ -27,6 +27,7 @@ window.AR2_SFX = {
   n11: "audio/narration/garam_11.mp3", // 각 부분을 눌러 대금을 더 알아보자       (정보)
   n12: "audio/narration/garam_12.mp3", // 한 음씩 대금을 불어, 파도를 잠재우자!    (활동2 안내)
   n13: "audio/narration/garam_13.mp3", // 만파식적 완성 (활동1 종료화면)
+  n14: "audio/narration/garam_14.mp3", // 청뚜껑 — 261207 수정요청으로 추가, 녹음 요청 중(미납품)
   king01: "audio/narration/king_01.mp3", // 신문왕: 세상을 편안하게 하는 대금, 역시 '만파식적'이로구나!
 
   // 대금 중간음역 7음 (활동2에서 홀드하는 동안 순서대로)
@@ -44,7 +45,7 @@ window.AR2_SFX = {
   info01: "audio/narration/info_01.mp3", // 취구
   info02: "audio/narration/info_02.mp3", // 청공
   info03: "audio/narration/info_03.mp3", // 갈대청
-  info04: "audio/narration/info_04.mp3", // 청가리개
+  info04: "audio/narration/info_04.mp3", // 청뚜껑(구 청가리개)
   info05: "audio/narration/info_05.mp3", // 지공
   info06: "audio/narration/info_06.mp3", // 칠성공
 

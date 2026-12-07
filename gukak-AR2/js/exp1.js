@@ -10,6 +10,8 @@
      ④ 칠성공 2개 → 오른쪽부터. 마지막(왼쪽 끝)에 [칠성공] + 송곳 사라짐
      ⑤ 나무 그릇 → 갈대청이 커서를 따라옴 + [갈대청]
         청공     → 세로였던 갈대청이 90° 회전하며 청공에 붙고 청이 울리는 소리
+     ⑥ 청뚜껑    → 커서를 따라옴 + [청뚜껑] 타이포 + 내레이션(261207 수정요청)
+        청공     → 청뚜껑이 청공 자리에 붙는다
                  → 대금이 daegeum2(완성본)로 디졸브, 1초 뒤 종료 화면
 
    좌표: 목업(1920×1080) 실측. 구멍 세로 중심은 전부 59.03%.
@@ -42,6 +44,7 @@ $(function () {
     ji6: "jigong",
     chil1: "chilseonggong",
     bowl: "galdaecheong",
+    cap: "cheongttukkeong",
   };
   const ORDER = ["chwigu", "cheonggong", "ji1", "ji2", "ji3", "ji4", "ji5", "ji6", "chil2", "chil1"];
 
@@ -67,6 +70,8 @@ $(function () {
   }).concat([
     { kind: "bowl", el: "#bowlHit" },
     { kind: "attach", el: "#hole-cheonggong" },
+    { kind: "cap", el: "#cap" },
+    { kind: "capAttach", el: "#hole-cheonggong" },
   ]);
 
   /* ----- 화면 요소 ------------------------------------------------------ */
@@ -74,10 +79,12 @@ $(function () {
   const $fx = $("#fx");
   const $arrow = $("#arrow");
   const $reed = $("#reed");
+  const $cap = $("#cap");
   const $name = $("#partName");
   const $container = $(".container");
 
   let reedFollow = false;
+  let capFollow = false;
 
   // 종료 화면 — 진입 시 내레이션(260921 수정요청). 완료 직후 / ?success=1 복귀 모두 여기로.
   function openFinish() {
@@ -87,8 +94,9 @@ $(function () {
 
   function clearHints() {
     $fx.removeClass("on");
-    $arrow.removeClass("on point-left").css("left", "");
+    $arrow.removeClass("on point-left point-cap").css("left", "");
     $(".hole").removeClass("active");
+    $cap.removeClass("active");
     $("#bowlHit").removeClass("active");
   }
 
@@ -116,9 +124,13 @@ $(function () {
         // 칠성공까지 끝나 송곳은 사라진 상태. 나무 그릇 옆 화살표로 안내.
         $("#bowlHit").addClass("active");
         $arrow.addClass("on point-left");
-      } else if (step.kind === "attach") {
+      } else if (step.kind === "attach" || step.kind === "capAttach") {
         $("#hole-cheonggong").addClass("active");
         pointAt(H.cheonggong.cx);
+      } else if (step.kind === "cap") {
+        // 갈대청을 붙인 뒤 청뚜껑이 대금 오른쪽 위에 나타나고, 화살표가 왼쪽을 향해 가리킨다.
+        $cap.addClass("on active");
+        $arrow.addClass("on point-left point-cap");
       }
     },
 
@@ -161,6 +173,24 @@ $(function () {
         $reed.addClass("attached").css({ left: H.cheonggong.cx + "%", top: CY + "%" });
         AR.Sound.sfx(S.cheong); // 청을 울리는 대금 소리
         setTimeout(next, 900);
+        return;
+      }
+
+      if (step.kind === "cap") {
+        // 청뚜껑을 집어 커서에 붙인다 — 다른 부위처럼 타이포 + 내레이션.
+        showName("cap");
+        AR.Sound.narrate(S.n14);
+        capFollow = true;
+        $cap.addClass("carry");
+        next();
+        return;
+      }
+
+      if (step.kind === "capAttach") {
+        // 청공 자리(완성본 속 청뚜껑과 같은 자리)로 미끄러져 붙는다. 위치는 css .cap.attached.
+        capFollow = false;
+        $cap.removeClass("carry").css({ left: "", top: "" }).addClass("attached");
+        setTimeout(next, 900);
       }
     },
 
@@ -168,9 +198,9 @@ $(function () {
       // 완성 — 대금이 daegeum2 로 디졸브되고 1초 뒤 종료 화면(수정요청).
       // 가락(melody)은 그 위에 겹쳐 재생된다.
       $("#daegeum2").addClass("on");
-      // 갈대청과 청공은 완성본(daegeum2)의 청가리개 장식에 덮이는 자리라 함께 사라진다.
+      // 갈대청·청공·청뚜껑은 완성본(daegeum2)의 청뚜껑 장식과 겹치는 자리라 함께 사라진다.
       // 나머지 구멍은 그대로 둔다(수정요청 "구멍은 그대로 유지").
-      $reed.add("#hole-cheonggong").addClass("gone");
+      $reed.add($cap).add("#hole-cheonggong").addClass("gone");
       AR.Sound.sfx(S.melody);
       setTimeout(openFinish, 1000);
     },
@@ -178,9 +208,9 @@ $(function () {
 
   /* ----- 갈대청 커서 추종 ------------------------------------------------ */
   $container.on("pointermove", function (e) {
-    if (!reedFollow) return;
+    if (!reedFollow && !capFollow) return;
     const r = this.getBoundingClientRect();
-    $reed.css({
+    (reedFollow ? $reed : $cap).css({
       left: ((e.clientX - r.left) / r.width) * 100 + "%",
       top: ((e.clientY - r.top) / r.height) * 100 + "%",
     });
@@ -190,7 +220,9 @@ $(function () {
   function startPlay() {
     $("#stage").addClass("on");
     reedFollow = false;
+    capFollow = false;
     $("#daegeum2").removeClass("on");
+    $cap.removeClass("on active carry attached gone").css({ left: "", top: "" });
     $reed.removeClass("on attached gone");
     $drill.removeClass("hide drilling");
     $(".hole").removeClass("open active gone");
@@ -260,6 +292,8 @@ $(function () {
     "img/03_exp1/label-jigong.png",
     "img/03_exp1/label-chilseonggong.png",
     "img/03_exp1/label-galdaecheong.png",
+    "img/03_exp1/cheongttukkeong.png",
+    "img/03_exp1/label-cheongttukkeong.png",
   ]);
-  AR.Sound.prime([S.drill, S.n05, S.n06, S.n07, S.n08, S.n09, S.n10, S.n13, S.cheong, S.melody, S.sixNotes]);
+  AR.Sound.prime([S.drill, S.n05, S.n06, S.n07, S.n08, S.n09, S.n10, S.n13, S.n14, S.cheong, S.melody, S.sixNotes]);
 });

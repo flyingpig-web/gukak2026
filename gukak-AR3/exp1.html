@@ -22,21 +22,26 @@
 
           <!-- 플레이 -->
           <div class="exp-stage" id="stage">
-            <!-- 먹선 그림 + 색이 하나씩 늘어나는 단계 그림(누적) -->
-            <img class="dancer-img" src="img/03_exp1/dancer/dancer_step0_line.png" alt="먹선으로 그려진 춘앵전 무용수" />
-            <img class="dancer-img step" id="step1" src="img/03_exp1/dancer/dancer_step1_hwangcho.png" alt="" />
-            <img class="dancer-img step" id="step2" src="img/03_exp1/dancer/dancer_step2_chorok.png" alt="" />
-            <img class="dancer-img step" id="step3" src="img/03_exp1/dancer/dancer_step3_hwagwan.png" alt="" />
-            <img class="dancer-img step" id="step4" src="img/03_exp1/dancer/dancer_step4_hongdan.png" alt="" />
-            <img class="dancer-img step" id="step5" src="img/03_exp1/dancer/dancer_step5_osaek.png" alt="" />
-            <img class="dancer-img step" id="step6" src="img/03_exp1/dancer/dancer_step6_hongcho.png" alt="" />
-            <img class="dancer-img step" id="step7" src="img/03_exp1/dancer/dancer_step7_hwamun.png" alt="" />
+            <!-- 먹선 그림 + 색이 하나씩 늘어나는 단계 그림(누적) + 글로우.
+                 UI 에 가리지 않게 통째로 줄인다(.dancer-fit, 배율은 exp1.js DANCER_SCALE) -->
+            <div class="dancer-fit" id="dancerFit">
+              <img class="dancer-img" src="img/03_exp1/dancer/dancer_step0_line.png" alt="먹선으로 그려진 춘앵전 무용수" />
+              <img class="dancer-img step" id="step1" src="img/03_exp1/dancer/dancer_step1_hwangcho.png" alt="" />
+              <img class="dancer-img step" id="step2" src="img/03_exp1/dancer/dancer_step2_chorok.png" alt="" />
+              <img class="dancer-img step" id="step3" src="img/03_exp1/dancer/dancer_step3_hwagwan.png" alt="" />
+              <img class="dancer-img step" id="step4" src="img/03_exp1/dancer/dancer_step4_hongdan.png" alt="" />
+              <img class="dancer-img step" id="step5" src="img/03_exp1/dancer/dancer_step5_osaek.png" alt="" />
+              <img class="dancer-img step" id="step6" src="img/03_exp1/dancer/dancer_step6_hongcho.png" alt="" />
+              <img class="dancer-img step" id="step7" src="img/03_exp1/dancer/dancer_step7_hwamun.png" alt="" />
 
-            <!-- 10초 무터치 글로우 -->
-            <img class="hint-img" id="hint" src="" alt="" />
+              <!-- 10초 무터치 글로우 -->
+              <img class="hint-img" id="hint" src="" alt="" />
+            </div>
 
-            <!-- 세레모니 완성 무용수 -->
-            <img class="dancer-full" id="dancerFull" src="img/03_exp1/dancer/dancer_full.png" alt="색이 모두 채워진 춘앵전 무용수" />
+            <!-- 세레모니 완성 무용수 — 줄인 2D 와 같은 크기·자리로 맞춰 교차 디졸브한다 -->
+            <div class="dancer-fit-3d" id="dancerFit3d">
+              <img class="dancer-full" id="dancerFull" src="img/03_exp1/dancer/dancer_full.png" alt="색이 모두 채워진 춘앵전 무용수" />
+            </div>
 
             <!-- 터치 판정 -->
             <div class="hit-layer" id="hitLayer"></div>

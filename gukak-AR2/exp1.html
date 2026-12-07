@@ -30,7 +30,7 @@
           <!-- 플레이 요소 (준비/안내 화면에서는 숨긴다) -->
           <div class="exp-stage" id="stage">
             <!-- 대금(쌍골죽) + 구멍 9개(취구·청공·지공6·칠성공) — 구멍은 exp1.js 가 생성.
-                 갈대청을 붙이면 daegeum2(완성본)로 디졸브된다. 구멍·갈대청은 위에 그대로 남는다. -->
+                 청뚜껑까지 붙이면 daegeum2(완성본)로 디졸브된다. 청공 외의 구멍은 위에 그대로 남는다. -->
             <img class="daegeum" src="img/03_exp1/daegeum.png" alt="대금" />
             <img class="daegeum daegeum-done" id="daegeum2" src="img/03_exp1/daegeum2.png" alt="" />
             <div id="holes"></div>
@@ -40,6 +40,9 @@
 
             <!-- 갈대청 -->
             <img class="reed" id="reed" src="img/03_exp1/reed_membrane.png" alt="갈대청" />
+
+            <!-- 청뚜껑 — 갈대청 다음 단계(261207 수정요청). 눌러 집으면 커서를 따라오고, 청공에 붙는다 -->
+            <button class="cap" id="cap" aria-label="청뚜껑"><img src="img/03_exp1/cheongttukkeong.png" alt="" /></button>
 
             <!-- 송곳 -->
             <img class="drill" id="drill" src="img/03_exp1/drill.png" alt="송곳" />

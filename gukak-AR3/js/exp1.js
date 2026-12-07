@@ -25,10 +25,15 @@ $(function () {
   const NAME_HOLD = 2000; //   명칭 텍스트가 떠 있는 시간(기획 "2초 후 fade out")
   const FILL_MS = 700; //      색이 번지는 시간(css .dancer-img.step 와 맞출 것)
   const STAGE_MS = 1500; //    무대 배경 디졸브 + 완성 무용수가 다 올라올 때까지
-  //                           (css .scene-bg.layer 1.2초, .dancer-full 0.45+0.85초와 맞춘다)
+  //                           (css .scene-bg.layer 1.2초, 2D 0.25+0.9초 / 3D 0.9초 교차와 맞춘다)
   const COMPLETE_HOLD = 1500; // 완성 문구가 떠 있는 시간 → 종료 화면
   //                             (기획 p12-2 는 "1초후" 지만 너무 짧아 1.5초로 — PD 요청 261119)
   const HIT_PAD = 2; //        터치 판정에 더해 주는 여유(격자 칸 수, 1칸 = 6px)
+  // 무용수(2D·3D) 배율 — UI(상단 타이틀·하단 안내바)에 가리지 않게 줄인다(261207 수정요청).
+  // 기준점·3D 맞춤은 css/exp1.css .dancer-fit 주석. 콘솔에서 devv() 로 바꿔 볼 수 있다.
+  const DANCER_SCALE = 0.82;
+  const FIT_CX = 940; //       축소 기준점(디자인 px) — css .dancer-fit transform-origin 과 같은 값
+  const FIT_CY = 537.5;
 
   /* ----- 진행 순서 (기획 p11 "진행 순서") ----------------------------
      내레이션은 납품 파일 3개씩 — [안내] [명칭] [설명] 순서다. */
@@ -79,15 +84,78 @@ $(function () {
     return false;
   }
 
-  // 화면 좌표 → 디자인 좌표
+  /* ----- 무용수 배율 ------------------------------------------------- */
+  const DEVV_KEY = "gukak_ar3_dancerScale"; // devv() 로 고른 값 — 이 탭에서만 유지([다시하기]는 새로고침이라)
+  let dancerScale = Number(sessionStorage.getItem(DEVV_KEY)) || DANCER_SCALE;
+
+  function setDancerScale(v) {
+    dancerScale = v;
+    document.getElementById("stage").style.setProperty("--dancer-scale", String(v));
+  }
+  setDancerScale(dancerScale);
+
+  // 화면 좌표 → 디자인 좌표 → (축소 전) 원본 그림 좌표.
+  // 터치 마스크는 원본 1920×1080 그림 기준이라 축소한 만큼 거꾸로 되돌려서 판정한다.
   function toDesign(e) {
     const r = document.querySelector(".container").getBoundingClientRect();
     const p = e.touches && e.touches[0] ? e.touches[0] : e;
+    const x = ((p.clientX - r.left) / r.width) * 1920;
+    const y = ((p.clientY - r.top) / r.height) * 1080;
     return {
-      x: ((p.clientX - r.left) / r.width) * 1920,
-      y: ((p.clientY - r.top) / r.height) * 1080,
+      x: FIT_CX + (x - FIT_CX) / dancerScale,
+      y: FIT_CY + (y - FIT_CY) / dancerScale,
     };
   }
+
+  /* ----- devv() — 무용수 배율 조절 패널(개발용) -----------------------
+     콘솔에서 devv() 를 부르면 우측 상단에 슬라이더가 뜬다. 바꾸는 즉시 반영되고
+     터치 판정도 따라간다. 정해진 값을 DANCER_SCALE 에 옮겨 적으면 된다. */
+  window.devv = function () {
+    if (document.getElementById("devvPanel")) return dancerScale;
+    const $p = $(`
+      <div class="devv-panel" id="devvPanel">
+        <div class="devv-head">무용수 배율 <button type="button" data-act="close">닫기</button></div>
+        <div class="devv-row">
+          <input type="range" min="0.5" max="1" step="0.01" />
+          <input type="number" min="0.3" max="1.2" step="0.01" />
+        </div>
+        <div class="devv-row">
+          <label><input type="checkbox" data-act="ghost" /> 3D 겹쳐보기(반투명)</label>
+        </div>
+        <div class="devv-row">
+          <button type="button" data-act="reset">기본값(${DANCER_SCALE})</button>
+        </div>
+        <div class="devv-note">값은 이 탭에서만 유지됩니다. 정한 값을 알려주세요.</div>
+      </div>`).appendTo("body");
+    const $range = $p.find("input[type=range]");
+    const $num = $p.find("input[type=number]");
+
+    function apply(v) {
+      v = Math.round(Math.min(1.2, Math.max(0.3, Number(v) || DANCER_SCALE)) * 100) / 100;
+      setDancerScale(v);
+      sessionStorage.setItem(DEVV_KEY, String(v));
+      $range.val(v);
+      $num.val(v.toFixed(2));
+      console.log("[devv] dancer scale =", v);
+    }
+    $range.on("input", () => apply($range.val()));
+    $num.on("change", () => apply($num.val()));
+    $p.find("[data-act=ghost]").on("change", function () {
+      $("#dancerFull").toggleClass("dev-ghost", this.checked);
+    });
+    $p.find("[data-act=reset]").on("click", function () {
+      sessionStorage.removeItem(DEVV_KEY);
+      apply(DANCER_SCALE);
+    });
+    $p.find("[data-act=close]").on("click", function () {
+      $("#dancerFull").removeClass("dev-ghost");
+      $p.remove();
+    });
+    // 패널 조작이 터치 판정·화면 클릭으로 새지 않게
+    $p.on("click pointerdown", (e) => e.stopPropagation());
+    apply(dancerScale);
+    return dancerScale;
+  };
 
   /* ----- 상태 ------------------------------------------------------- */
   let idx = -1;
@@ -194,8 +262,8 @@ $(function () {
     clearTimeout(nameTimer);
     if ($name.hasClass("on")) $name.removeClass("on").addClass("off");
 
-    // 배경이 무대로 디졸브되고, 먹선 그림을 걷으면서 완성 무용수(3D)로 넘어간다
-    // — 둘은 무용수 크기·자리가 달라 겹쳐 두면 두 겹으로 보인다.
+    // 배경이 무대로 디졸브되고, 먹선 그림(2D)과 완성 무용수(3D)가 교차 디졸브된다
+    // — 둘을 같은 크기·자리로 맞춰 둬서 겹쳐도 자연스럽다(css .dancer-fit-3d).
     $("#bgStage").addClass("on");
     $("#stage").addClass("ceremony");
     $("#dancerFull").addClass("on");

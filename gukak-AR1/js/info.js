@@ -64,9 +64,10 @@ $(function () {
       .css(box(...b.book, 562, 375))
       .on("click", () => openBook(b))
       .appendTo("#books");
-    $(`<button class="book-label" aria-label="${b.alt}"><img src="${IMG}text_book_${b.id}.png" alt="${b.alt}" /></button>`)
+    // 이름표(기호·정간·정간보)는 장식일 뿐 — 호버·클릭에 반응하지 않는다(261207 수정요청).
+    // 버튼이 아니라 그냥 이미지라 공용 호버 확대·호버음도 붙지 않는다. 책을 눌러야 열린다.
+    $(`<img class="book-label" src="${IMG}text_book_${b.id}.png" alt="${b.alt}" />`)
       .css(box(...b.label, 386, 150))
-      .on("click", () => openBook(b))
       .appendTo("#books");
   });
 

@@ -49,6 +49,7 @@ window.AR4_SFX = {
   ceremony: E("ceremony"), //    활동 종료 세레머니
   janggu: E("janggu"), //        탈 조각이 제자리에 붙을 때(기획 "효과음(장구)")  ✗
   laugh: E("audience_laugh"), // 첫째 마당 관객 웃음소리                        ✗
+  boom: E("boom"), //            탈이 "펑" 하고 전신으로 바뀔 때(연기 효과 시작) — 261207 수정요청
 
   /* ----- 장단(마당별 연주) ----- 전부 ✗ */
   jangdan: {

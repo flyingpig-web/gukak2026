@@ -294,7 +294,8 @@ $(function () {
     $box.css({ left: pcX(960 - bw / 2), top: pcY(by) });
 
     setTimeout(function () {
-      // 펑 — 연기 효과 8장(기획 p8-5)
+      // 펑 — 연기 효과 8장(기획 p8-5) + 효과음(261207 수정요청)
+      AR.Sound.sfx(S.boom);
       const cx = 960;
       const cy = by + bh / 2;
       $pop
@@ -432,7 +433,7 @@ $(function () {
   $("#btnBack, #btnHome").on("click", () => AR.go("main.html"));
 
   /* ----- 시작 --------------------------------------------------------- */
-  AR.Sound.prime([S.exp1Guide, S.ceremony, S.exp1End, S.janggu, S.correct, S.incorrect, S.hover, S.click]);
+  AR.Sound.prime([S.exp1Guide, S.ceremony, S.exp1End, S.janggu, S.boom, S.correct, S.incorrect, S.hover, S.click]);
   AR.preload(
     [
       "img/03_exp1/bg_exp1.png",

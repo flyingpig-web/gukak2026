@@ -238,8 +238,67 @@
   transform: translate(-50%, -50%) rotate(90deg) scale(0.562, 0.415);
 }
 
+/* ----- 청뚜껑(261207 수정요청) ------------------------------------------
+   소스 330×131 을 원본 크기 그대로 쓴다(대금 그림이 디자인 px 1:1 이라 완성본과 같은 배율).
+   · 처음엔 대금 오른쪽 위에 놓여 있고, 누르면 커서를 따라온다(.carry)
+   · 청공을 누르면 완성본(daegeum2) 속 청뚜껑과 픽셀 단위로 같은 자리에 붙는다(.attached)
+     — daegeum2 내 위치 (1066, 8)px + 대금 left/top(110, 588)px → 중심 (1341, 661.5)px.
+       그래서 daegeum2 로 디졸브돼도 그림이 튀지 않는다.
+   left/top 은 "중심" 좌표다(translate -50%). */
+.cap {
+  position: absolute;
+  left: 77%;
+  top: 40%;
+  width: 17.1875%;
+  height: 12.13%;
+  z-index: 23;
+  background: none;
+  border: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.cap > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cap.on {
+  opacity: 1;
+}
+/* 집을 차례에만 누를 수 있다 */
+.cap.active {
+  pointer-events: auto;
+  cursor: pointer;
+}
+/* 커서 추종 중 — 청공 클릭이 청뚜껑에 막히지 않게 한다 */
+.cap.carry {
+  pointer-events: none;
+}
+.cap.attached {
+  left: 69.844%;
+  top: 61.25%;
+  pointer-events: none;
+  /* transition 은 여기에만 — .cap 에 left/top 전환을 두면 커서 추종이 끌린다 */
+  transition:
+    left 0.45s ease,
+    top 0.45s ease,
+    opacity 0.8s ease;
+}
+
+/* 청뚜껑을 가리킬 때 — 왼쪽을 향해 청뚜껑 오른쪽에 선다 */
+.exp1-arrow.point-left.point-cap {
+  left: 91%;
+  top: 32.8%;
+}
+
 /* 완성 — daegeum2 가 디졸브되는 동안 같은 속도로 사라진다.
-   갈대청과 청공은 완성본에서 청가리개 장식에 덮이는 자리다. */
+   갈대청·청공은 완성본에서 청뚜껑에 덮이는 자리이고, 청뚜껑은 완성본과 같은 그림이다. */
+.cap.gone {
+  opacity: 0;
+}
 .reed.gone,
 .hole.gone {
   opacity: 0;
