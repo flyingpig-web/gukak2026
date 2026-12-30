@@ -630,10 +630,10 @@
       });
     }
 
-    // 버튼 호버 효과음 — hover 가능한 기기에서만
+    // 버튼 호버 효과음 — hover 가능한 기기에서만, 비활성 버튼(활동2 완료 고장 등)은 제외
     if (CFG.hoverSfx && (!global.matchMedia || global.matchMedia("(hover: hover)").matches)) {
       $(document).on("mouseenter", 'button, [role="button"], .btn', function () {
-        Sound.sfx(CFG.hoverSfx);
+        if (!this.disabled) Sound.sfx(CFG.hoverSfx);
       });
     }
 

@@ -5,6 +5,7 @@
       (연속) 두 번 누르면 해당 활동으로 이동
    3. [홈] → HOME
    ※ 호버 효과는 스케일이 아니라 (ON) 이미지 교체 (기획 p7)
+     한 번 누른 버튼은 커서가 벗어나도 (ON) 을 유지하고, 다른 버튼을 누르면 옮겨 간다
    ========================================================================= */
 $(function () {
   const S = window.AR2_SFX;
@@ -62,7 +63,8 @@ $(function () {
         $img.attr("src", c.on);
       })
       .on("mouseleave", function () {
-        $img.attr("src", c.off);
+        // 선택된 버튼은 on 을 유지 — 다음 클릭에 이동할 버튼이 무엇인지 보여야 한다
+        if (selected !== key) $img.attr("src", c.off);
       })
       .on("click", function () {
         // 두 번째 클릭(같은 버튼) → 이동, 첫 클릭 → 내레이션 + 문구
@@ -71,6 +73,7 @@ $(function () {
           return;
         }
         selected = key;
+        Object.values(CHOICES).forEach((o) => $(o.img).attr("src", o === c ? o.on : o.off));
         showBubble(c.text);
         AR.Sound.narrate(c.vo);
       });
